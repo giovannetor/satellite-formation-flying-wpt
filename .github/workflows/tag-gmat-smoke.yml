@@ -1,0 +1,98 @@
+name: Tagged release offline J2 check
+run-name: Offline J2 check for ${{ inputs.tag || github.ref_name }}
+
+on:
+  create:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Git tag to verify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  offline-j2:
+    if: github.event_name == 'workflow_dispatch' || github.event.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install the tagged package in a clean environment
+        shell: bash
+        run: |
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          ref="refs/tags/$RELEASE_TAG"
+          git check-ref-format "$ref"
+          refs=$(git ls-remote --exit-code "$repository" "$ref" "${ref}^{}")
+          tag_sha=$(awk -v ref="$ref" '$2 == ref { print $1 }' <<< "$refs")
+          peeled_sha=$(awk -v ref="${ref}^{}" '$2 == ref { print $1 }' <<< "$refs")
+          commit="${peeled_sha:-$tag_sha}"
+          test -n "$commit"
+          if [[ "$GITHUB_EVENT_NAME" == create && "$GITHUB_SHA" != "$tag_sha" && "$GITHUB_SHA" != "$commit" ]]; then
+            echo "Tag $RELEASE_TAG no longer points to the newly created object" >&2
+            exit 1
+          fi
+
+          work="$RUNNER_TEMP/tag-gmat-smoke"
+          python -m venv "$work/venv"
+          cd "$work"
+          echo "Installing $RELEASE_TAG at $commit"
+          venv/bin/python -I -m pip --isolated install --no-cache-dir "git+$repository@$commit"
+          venv/bin/python -I -m pip --isolated check
+          printf 'RELEASE_COMMIT=%s\n' "$commit" >> "$GITHUB_ENV"
+
+      - name: Run and verify all three cases without GMAT
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/tag-gmat-smoke"
+          export PATH="$PWD/venv/bin:/usr/bin:/bin"
+          for executable in gmat GMAT GmatConsole; do
+            if command -v "$executable"; then
+              echo "GMAT is available on the test PATH" >&2
+              exit 1
+            fi
+          done
+          python -I -m formation_wpt.cli --case all --j2-pole gmat --output results > cli.json
+
+          python -I - <<'PY'
+          import json
+          import math
+          import os
+          from importlib.metadata import distribution
+          from pathlib import Path
+
+          package = distribution("formation-wpt")
+          origin = json.loads(package.read_text("direct_url.json"))
+          assert origin["vcs_info"]["commit_id"] == os.environ["RELEASE_COMMIT"]
+          cases = {
+              "summary.json": "mean_received_w",
+              "communications_summary.json": "mean_margin_db",
+              "proximity_summary.json": "rms_range_error_m",
+          }
+          for filename, quantity in cases.items():
+              report = json.loads((Path("results") / filename).read_text())
+              assert report["j2_pole"]["mode"] == "gmat", filename
+              for design in ("baseline", "optimized"):
+                  entry = report["cases"][design]
+                  metrics = entry.get("metrics", entry)
+                  result = metrics["J2"][quantity]
+                  assert math.isfinite(result), (filename, design)
+                  assert result != metrics["two_body"][quantity], (filename, design)
+              print(f"Verified {filename} from formation-wpt {package.version}")
+          PY
+
+      - name: Save verified results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tagged-offline-j2-results
+          path: ${{ runner.temp }}/tag-gmat-smoke/results/
+          if-no-files-found: error
