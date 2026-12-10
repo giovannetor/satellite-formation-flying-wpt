@@ -26,11 +26,11 @@
   "optimizer": {
     "offset_m": 180.62305898703377,
     "phase_deg": 89.99995822071446,
-    "objective_mean_proxy_w": 11.212914357906097,
     "converged_feasible_starts": 9,
     "starts": 9,
     "minimum_scaled_constraint_slack": -4.400106945467996e-12,
-    "solver_message": "Optimization terminated successfully"
+    "solver_message": "Optimization terminated successfully",
+    "objective_mean_proxy_w": 11.212914357906097
   },
   "cases": {
     "baseline": {
@@ -69,11 +69,11 @@
         },
         "two_body": {
           "min_range_m": 169.65060613690144,
-          "max_range_m": 329.8507864888567,
+          "max_range_m": 329.85078648885667,
           "max_angle_deg": 11.937749379550413,
           "duty_fraction": 1.0,
           "energy_wh": 32.167154989740865,
-          "mean_received_w": 6.726020964288227
+          "mean_received_w": 6.726020964288226
         },
         "J2": {
           "min_range_m": 166.86100903676785,
@@ -148,7 +148,7 @@
         },
         "two_body": {
           "min_range_m": 104.82707404389441,
-          "max_range_m": 262.26787535153215,
+          "max_range_m": 262.2678753515321,
           "max_angle_deg": 16.6298445743281,
           "duty_fraction": 1.0,
           "energy_wh": 53.672821897049324,
@@ -256,7 +256,7 @@
     }
   },
   "limitations": [
-    "Illustrative inputs, not ORiS mission data.",
+    "Illustrative inputs, not operational mission data.",
     "Sampled constraints, not continuous-time certification.",
     "No real attitude, steering, thermal, occultation, drag or collision avoidance model.",
     "GMAT cross-validation not executed."

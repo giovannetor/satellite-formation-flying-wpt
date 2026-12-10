@@ -1,0 +1,106 @@
+{
+  "scenario": {
+    "altitude_m": 550000.0,
+    "inclination_deg": 51.6,
+    "radial_amplitude_m": 40.0,
+    "normal_amplitude_m": 30.0,
+    "baseline_offset_m": 250.0,
+    "baseline_phase_deg": 0.0,
+    "periods": 3,
+    "sample_step_s": 10.0,
+    "range_margin_m": 5.0,
+    "angle_margin_deg": 1.0
+  },
+  "parameters": {
+    "target_range_m": 220.0,
+    "min_range_m": 100.0,
+    "max_range_m": 350.0
+  },
+  "optimizer": {
+    "offset_m": 216.5538086012838,
+    "phase_deg": -90.0000002152835,
+    "converged_feasible_starts": 9,
+    "starts": 9,
+    "minimum_scaled_constraint_slack": 0.34810381029149795,
+    "solver_message": "Optimization terminated successfully",
+    "objective_rms_error_m": 55.868306399537815
+  },
+  "cases": {
+    "baseline": {
+      "CW": {
+        "min_range_m": 170.00000157645425,
+        "max_range_m": 329.9999987944414,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 65.0332143098275
+      },
+      "two_body": {
+        "min_range_m": 169.65060613690144,
+        "max_range_m": 329.85078648885667,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 64.86026381850688
+      },
+      "J2": {
+        "min_range_m": 166.86100903676785,
+        "max_range_m": 328.173393525003,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 63.46587739032097
+      }
+    },
+    "optimized": {
+      "CW": {
+        "min_range_m": 139.8103824131324,
+        "max_range_m": 298.06737598974627,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 55.86830639953779
+      },
+      "two_body": {
+        "min_range_m": 139.5554361348532,
+        "max_range_m": 297.95663073220373,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 55.82677935550852
+      },
+      "J2": {
+        "min_range_m": 135.90623547261382,
+        "max_range_m": 295.99186147648624,
+        "availability": 1.0,
+        "windows_s": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "rms_range_error_m": 55.36466630565968
+      }
+    }
+  }
+}
