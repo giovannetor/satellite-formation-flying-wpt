@@ -127,6 +127,8 @@ python -m formation_wpt.cli --case all --j2-pole gmat --output results-gmat-pole
 
 The Python package includes the pole table, so this mode runs offline. It uses EarthMJ2000Eq at A1ModJulian 21545.0 and covers the three benchmark orbits. The default `--j2-pole fixed` uses inertial +Z. See [the benchmark](validation/gmat/README.md#packaged-pole-option) for the comparison and coverage.
 
+The [tagged release check](.github/workflows/tag-gmat-smoke.yml) installs each new tagged version in a fresh Python environment and verifies all three applications without GMAT. To check an existing tag, run **Tagged release offline J2 check** from GitHub Actions on `main` and enter the tag name. Passing runs retain the generated results as an Actions artifact.
+
 To change the altitude or optical parameters, start with [examples/custom_scenario.py](examples/custom_scenario.py). The case dataclasses in `design.py`, `power.py` and `applications.py` hold the assumptions.
 
 ## Repository layout
