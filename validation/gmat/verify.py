@@ -12,15 +12,14 @@ import sys
 
 import numpy as np
 import scipy
-from scipy.integrate import solve_ivp
-from scipy.interpolate import CubicSpline
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from formation_wpt.dynamics import J2, MU, R_E, propagate_eci, relative_positions
+from formation_wpt.earth_pole import GMAT_POLE_EPOCH_A1_MJD, GMAT_POLE_RESOURCE, load_gmat_pole
 
 REFERENCE = "365568032cb4cad3f39dce4720fb22bf78a43909"
-EPOCH_A1 = 21545.0
+EPOCH_A1 = GMAT_POLE_EPOCH_A1_MJD
 GMAT_RELEASE = "R2026a"
 MODELS = {"two_body": 0, "j2": 2}
 STEPS = (2, 1)
@@ -205,23 +204,27 @@ def earth_pole(chief, baseline, fixed_positions):
     return np.einsum("nji,nj->ni", eci, fixed[:, :, 2])
 
 
-def propagate_with_pole(time, state, pole):
-    def rhs(t, state):
-        position = state[:3]
-        radius = np.linalg.norm(position)
-        unit_pole = pole(t)
-        unit_pole /= np.linalg.norm(unit_pole)
-        z = np.dot(position, unit_pole)
-        central = -MU * position / radius**3
-        j2 = 1.5 * J2 * MU * R_E**2 / radius**5
-        perturbation = j2 * ((5 * (z / radius)**2 - 1) * position - 2 * z * unit_pole)
-        return np.r_[state[3:], central + perturbation]
+def report_path(output, run):
+    report = output / f"{run}.txt"
+    return report if report.is_file() else report.with_suffix(".txt.gz")
 
-    solution = solve_ivp(rhs, (time[0], time[-1]), state, t_eval=time,
-                         method="DOP853", rtol=2e-12, atol=1e-8)
-    if not solution.success:
-        raise RuntimeError(solution.message)
-    return solution.y.T
+
+def export_pole(output, destination):
+    """Derive interpolation knots from the archived 2 s GMAT J2 report."""
+    inputs, states = initial_conditions()
+    duration = inputs["duration_s"]
+    report = report_path(output, "j2_2s")
+    time, data = load_report(report, report_columns(states, MODELS["j2"]), duration, 2)
+    poles = earth_pole(data[:, :3], data[:, 6:9], data[:, len(states) * len(AXES):])
+    knots = np.r_[np.arange(0, len(time) - 1, 30), len(time) - 1]
+    # Label the last knot with the nominal end so the CLI can use its exact grid.
+    time[-1] = duration
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="ascii", newline="\n") as stream:
+        np.savetxt(stream, np.column_stack((time[knots], poles[knots])), delimiter=",", fmt="%.17g",
+                   header=f"{GMAT_RELEASE} j2_2s.txt SHA-256 {digest(report)}\n"
+                          f"EarthFixed +Z in EarthMJ2000Eq, A1ModJulian {EPOCH_A1}\n"
+                          "elapsed_s,x,y,z")
 
 
 def statistics(delta):
@@ -267,13 +270,13 @@ def compare(output):
     build = load_json(output / "gmat_build.json")
     if build["release"] != GMAT_RELEASE:
         raise ValueError(f"Unexpected GMAT release {build['release']}")
+    pole = load_gmat_pole()
+    pole_path = ROOT / "formation_wpt" / GMAT_POLE_RESOURCE
     reports = {}
     for model, degree in MODELS.items():
         for step in STEPS:
             run = f"{model}_{step}s"
-            report = output / f"{run}.txt"
-            if not report.is_file():
-                report = output / f"{run}.txt.gz"
+            report = report_path(output, run)
             log = (output / f"{run}.log").read_text(encoding="utf-8", errors="replace")
             date = re.search(r"^Build Date: +(.+)$", log, re.MULTILINE)
             if date is None or "Mission run completed." not in log:
@@ -285,16 +288,19 @@ def compare(output):
                 np.testing.assert_allclose(histories[name][0], state, atol=1e-8, rtol=0)
             python = {name: propagate_eci(time, state, bool(degree)) for name, state in states.items()}
             references = {"repository": python}
-            pole_offset = None
+            entry = {"build_date": date[1], "report_sha256": digest(report), "samples": len(time), "duration_s": time[-1],
+                     "max_sample_step_s": np.max(np.diff(time)), "comparisons": {}}
             if degree:
                 poles = earth_pole(histories["Chief"][:, :3], histories["Baseline"][:, :3], data[:, size:] * 1000)
                 pole_offset = np.degrees(np.arctan2(np.linalg.norm(poles[:, :2], axis=1), poles[:, 2])) * 3600
-                pole = CubicSpline(time, poles)
-                references["earth_fixed_pole"] = {name: propagate_with_pole(time, state, pole) for name, state in states.items()}
-            entry = {"build_date": date[1], "report_sha256": digest(report), "samples": len(time), "duration_s": time[-1],
-                     "max_sample_step_s": np.max(np.diff(time)), "comparisons": {}}
-            if pole_offset is not None:
                 entry["pole_offset_from_mj2000_z_arcsec"] = [float(pole_offset.min()), float(pole_offset.max())]
+                packaged = pole(time)
+                angles = np.arctan2(np.linalg.norm(np.cross(packaged, poles), axis=1),
+                                    np.einsum("ij,ij->i", packaged, poles))
+                entry["packaged_pole_max_difference_arcsec"] = float(np.degrees(angles.max()) * 3600)
+                references["earth_fixed_pole"] = {
+                    name: propagate_eci(time, state, use_j2=True, j2_pole=pole) for name, state in states.items()
+                }
             for reference, trajectories in references.items():
                 eci = {name: discrepancy(history[:, :3], trajectories[name][:, :3]) for name, history in histories.items()}
                 rtn = {
@@ -313,6 +319,8 @@ def compare(output):
                        for model, reference in (("two_body", "repository"), ("j2", "earth_fixed_pole"))
                        for step in STEPS)
     summary = {"source_commit": REFERENCE, "published_summary_sha256": inputs["published_summary_sha256"], "gmat_build": build,
+               "pole_table_sha256": hashlib.sha256(pole_path.read_text(encoding="ascii").encode("ascii")).hexdigest(),
+               "pole_table_source_report": "j2_2s",
                "comparison_environment": {"python": platform.python_version(), "platform": platform.platform(),
                                           "numpy": np.__version__, "scipy": scipy.__version__},
                "acceptance": ACCEPTANCE, "matched_models_pass": matched_pass, "reports": reports}
@@ -323,9 +331,10 @@ def compare(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "run", "compare"))
+    parser.add_argument("action", choices=("prepare", "run", "compare", "export-pole"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--console", type=Path, help="Path to the official GMAT R2026a GmatConsole executable")
+    parser.add_argument("--pole-file", type=Path, help="Destination CSV for export-pole")
     args = parser.parse_args()
     output = args.output.resolve()
     if args.action == "run":
@@ -335,6 +344,10 @@ def main():
         run_gmat(args.console, output)
     elif args.action == "prepare":
         prepare(output)
+    elif args.action == "export-pole":
+        if args.pole_file is None:
+            parser.error("--pole-file is required for export-pole")
+        export_pole(output, args.pole_file)
     if args.action in {"run", "compare"}:
         summary = compare(output)
         print(output / "comparison.json")

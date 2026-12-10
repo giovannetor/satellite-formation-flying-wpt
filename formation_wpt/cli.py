@@ -10,6 +10,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from .dynamics import cw_analytic, cw_numeric, nonlinear_relative, MU
 from .design import Scenario, optimize
+from .earth_pole import GMAT_POLE_EPOCH_A1_MJD, select_j2_pole
 from .power import OpticalModel, evaluate, metrics, access_windows
 
 
@@ -18,7 +19,8 @@ def energy_drift(state):
     return float(np.max(np.abs((e-e[0])/e[0])))
 
 
-def run(output, include_j2=True):
+def run(output, include_j2=True, *, j2_pole="fixed"):
+    pole = select_j2_pole(j2_pole, include_j2)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     s, opt = Scenario(), OpticalModel()
@@ -28,6 +30,8 @@ def run(output, include_j2=True):
                'optimized': s.initial(solution['offset_m'], np.deg2rad(solution['phase_deg']))}
     summary = {'scenario': asdict(s), 'optical_model': asdict(opt), 'period_s': s.period_s,
                'dense_step_s': float(t[1]-t[0]), 'optimizer': solution, 'cases': {}}
+    if pole is not None:
+        summary['j2_pole'] = {'mode': j2_pole, 'epoch_a1_mjd': GMAT_POLE_EPOCH_A1_MJD}
     histories = {}
     for name, state in choices.items():
         cw = cw_analytic(t, state, s.n)
@@ -35,7 +39,7 @@ def run(output, include_j2=True):
         exact, chief, deputy = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state)
         models = {'CW': cw[:,:3], 'two_body': exact}
         if include_j2:
-            j2, _, _ = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state, use_j2=True)
+            j2, _, _ = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state, use_j2=True, j2_pole=pole)
             models['J2'] = j2
         p = {k:evaluate(v, opt) for k,v in models.items()}
         validation = {'cw_analytic_vs_numeric_max_position_m': float(np.max(np.linalg.norm(cw[:,:3]-num[:,:3],axis=1))),
@@ -107,19 +111,24 @@ def run(output, include_j2=True):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',default='results',help='Directory for generated files')
-    parser.add_argument('--no-j2',action='store_true',help='Skip J2 sensitivity case')
+    gravity = parser.add_mutually_exclusive_group()
+    gravity.add_argument('--no-j2',action='store_true',help='Skip J2 sensitivity case')
+    gravity.add_argument('--j2-pole', choices=('fixed', 'gmat'), default='fixed',
+                         help='J2 axis: fixed inertial +Z (default) or the bundled GMAT benchmark history')
     parser.add_argument('--case', choices=['all','power','communications','proximity'], default='all')
     args=parser.parse_args()
     reports = {}
     if args.case in ('all','power'):
-        summary=run(args.output,not args.no_j2)
+        summary=run(args.output,not args.no_j2, j2_pole=args.j2_pole)
         reports['power'] = {'baseline':summary['cases']['baseline']['metrics']['CW'],
                             'optimized':summary['cases']['optimized']['metrics']['CW'],
                             'optimizer':summary['optimizer'], 'validation':summary['cases']['optimized']['validation']}
+        if 'j2_pole' in summary:
+            reports['power']['j2_pole'] = summary['j2_pole']
     if args.case != 'power':
         from .applications import run_applications
         cases = ('communications','proximity') if args.case == 'all' else (args.case,)
-        reports.update(run_applications(args.output, not args.no_j2, cases))
+        reports.update(run_applications(args.output, not args.no_j2, cases, j2_pole=args.j2_pole))
     print(json.dumps(reports, indent=2, allow_nan=False))
 
 

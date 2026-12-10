@@ -19,5 +19,8 @@ formation-wpt = "formation_wpt.cli:main"
 [tool.setuptools.packages.find]
 include = ["formation_wpt*"]
 
+[tool.setuptools.package-data]
+formation_wpt = ["data/gmat_r2026a_pole.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

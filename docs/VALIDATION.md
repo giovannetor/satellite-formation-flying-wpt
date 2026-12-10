@@ -20,6 +20,8 @@ The nominal CLI also reports energy conservation in the central-gravity cases, m
 
 NASA GMAT R2026a completed the two-body and J2 runs for all three v0.2.0 formations and their shared baseline. The [benchmark report](../validation/gmat/README.md) documents the force models, frame alignment, tolerances, discrepancies, scripts and raw ephemerides. The original published summaries predate these runs.
 
+The packaged Python pole option was checked against both archived GMAT step sizes. Three additional tests cover the rotated-axis force, the bounds and time dependence of the pole table, and the use of the same pole history in both spacecraft propagations.
+
 ## Version 0.2: shared optimizer and additional objectives
 
 The original nine tests are retained. Five added tests check communications power-margin arithmetic and gating, proximity geometry without a pointing constraint, dense-grid improvement and feasibility for each additional objective, and agreement of vectorized RTN projection with the scalar reference. All 14 passed in the local development run (Python 3.13 environment with NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8). The full three-application CLI was also executed. The CI workflow independently runs the tests and regenerates the outputs; consult GitHub Actions for its actual status.

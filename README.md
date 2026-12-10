@@ -89,7 +89,7 @@ A small local cache avoids repeating identical model evaluations during the opti
 
 For the original power study, the maximum CW versus two-body position discrepancy over three periods was approximately 0.26 m; adding J2 changed the relative trajectory by about 3.72 m compared with the two-body model. These discrepancies depend on the initial phase and numerical settings. The perturbed case can consume part of the nominal margin, which is why the linearized solution alone is not enough.
 
-The test suite includes 14 automated checks covering CW solutions, frame transforms, nonlinear propagation, application models and optimization. NASA GMAT R2026a was also run for the three published v0.2.0 formations and their shared baseline. Two-body and pole-aligned J2 comparisons met the benchmark tolerances. The repository's fixed-pole J2 produced a maximum absolute position difference of about 7.36 m over three orbits. See [the GMAT benchmark](validation/gmat/README.md) for the settings, results and archived ephemerides, and [Actions](https://github.com/giovannetor/satellite-formation-flying-wpt/actions) for CI status.
+The test suite includes 17 automated checks covering CW solutions, frame transforms, nonlinear propagation, application models and optimization. NASA GMAT R2026a was also run for the three published v0.2.0 formations and their shared baseline. Two-body and pole-aligned J2 comparisons met the benchmark tolerances. The fixed-pole J2 produced a maximum absolute position difference of about 7.36 m over three orbits. With the optional bundled pole history, this difference fell to about 1.25 mm. See [the GMAT benchmark](validation/gmat/README.md) for the settings, results and archived ephemerides, and [Actions](https://github.com/giovannetor/satellite-formation-flying-wpt/actions) for CI status.
 
 ## Getting started
 
@@ -119,6 +119,14 @@ python -m formation_wpt.cli --case proximity --output results
 
 Use `--no-j2` to omit the perturbation sensitivity run. Each application writes its own summary; the power case also writes two time-history CSVs. A complete run produces seven plots and three JSON summaries. The CSVs are excluded from Git and can be regenerated locally.
 
+Run all three applications with the packaged GMAT-aligned Earth pole using:
+
+~~~bash
+python -m formation_wpt.cli --case all --j2-pole gmat --output results-gmat-pole
+~~~
+
+The Python package includes the pole table, so this mode runs offline. It uses EarthMJ2000Eq at A1ModJulian 21545.0 and covers the three benchmark orbits. The default `--j2-pole fixed` uses inertial +Z. See [the benchmark](validation/gmat/README.md#packaged-pole-option) for the comparison and coverage.
+
 To change the altitude or optical parameters, start with [examples/custom_scenario.py](examples/custom_scenario.py). The case dataclasses in `design.py`, `power.py` and `applications.py` hold the assumptions.
 
 ## Repository layout
@@ -126,6 +134,7 @@ To change the altitude or optical parameters, start with [examples/custom_scenar
 | Path | Purpose |
 |:--|:--|
 | [formation_wpt/dynamics.py](formation_wpt/dynamics.py) | CW solutions, inertial propagation, RTN and J2 |
+| [formation_wpt/earth_pole.py](formation_wpt/earth_pole.py) | Packaged EarthFixed pole history for the GMAT benchmark |
 | [formation_wpt/design.py](formation_wpt/design.py) | Scenario, shared constrained optimizer and power objective |
 | [formation_wpt/power.py](formation_wpt/power.py) | Gaussian capture, optical gates, power and access windows |
 | [formation_wpt/applications.py](formation_wpt/applications.py) | Communications and proximity objectives and outputs |

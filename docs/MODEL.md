@@ -33,6 +33,15 @@ Omitting omega × rho introduces an incorrect inertial velocity. Propagate each 
 
 Constants: mu = 3.986004418e14 m³/s², R_E = 6378137 m, J2 = 1.08262668e-3. J2 is a perturbation sensitivity run initialized from the same osculating states. The orientation basis uses positions and velocities; no rotating-frame velocity is reconstructed during J2 propagation.
 
+For a time-dependent unit pole p(t) in the inertial state frame, replace z with the projection s = r · p(t). The vector perturbation is
+
+    q = 5 s² / |r|²
+    a_J2 = f [(q−1)r − 2s p(t)]
+
+The vector form reduces to the component formula when p is inertial +Z. The chief and deputy integrators evaluate the same pole history at their own force evaluation times. The propagation stays in the inertial frame. The axisymmetric term depends on the pole direction alone.
+
+Pass a callable returning the axis at time `t` to `propagate_eci` or `nonlinear_relative` with `use_j2=True, j2_pole=...`. The time argument is in seconds on the same origin as the propagation grid. For the reference epoch, `formation_wpt.earth_pole.load_gmat_pole()` loads the packaged EarthFixed +Z directions in EarthMJ2000Eq. See the [pole benchmark](../validation/gmat/README.md#packaged-pole-option) for the validity interval and interpolation.
+
 ## Simplified optical proxy
 
 The chief nominal boresight is +T and deputy nominal receiving boresight is -T in the chief RTN frame. Thus both share a geometric off-axis proxy theta = acos(y/d), where d = |rho|. This is not a full spacecraft attitude model. The beam is assumed ideally centered within the pointing envelope; use an effective beam radius w(d) = sqrt(w0² + (alpha d)²) and the centered circular aperture integral of a Gaussian intensity profile F(d) = 1 - exp(-2 r_rx² / w(d)²). Use the illustrative aggregate geometry factor max(cos(theta),0)² and conversion efficiency eta:

@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from .design import Scenario, periodic_mean, solve_design
 from .dynamics import cw_analytic, nonlinear_relative
+from .earth_pole import GMAT_POLE_EPOCH_A1_MJD, select_j2_pole
 from .power import OpticalModel, evaluate, access_windows
 
 
@@ -87,9 +88,10 @@ def summarize(t, p):
     return result
 
 
-def run_applications(output, include_j2=True, cases=("communications", "proximity")):
+def run_applications(output, include_j2=True, cases=("communications", "proximity"), *, j2_pole="fixed"):
     """Evaluate baseline and each optimized geometry on an independent dense grid."""
     import matplotlib.pyplot as plt
+    pole = select_j2_pole(j2_pole, include_j2)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     s = Scenario()
@@ -111,13 +113,15 @@ def run_applications(output, include_j2=True, cases=("communications", "proximit
         designs = {"baseline": s.initial(s.baseline_offset_m, np.deg2rad(s.baseline_phase_deg)),
                    "optimized": s.initial(solution["offset_m"], np.deg2rad(solution["phase_deg"]))}
         entry = {"scenario": asdict(s), "parameters": asdict(cfg), "optimizer": solution, "cases": {}}
+        if pole is not None:
+            entry["j2_pole"] = {"mode": j2_pole, "epoch_a1_mjd": GMAT_POLE_EPOCH_A1_MJD}
         fig, ax = plt.subplots(figsize=(9,4), layout="constrained")
         for design, state in designs.items():
             nominal = cw_analytic(t, state, s.n)[:, :3]
             exact, _, _ = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state)
             models = {"CW": nominal, "two_body": exact}
             if include_j2:
-                models["J2"], _, _ = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state, True)
+                models["J2"], _, _ = nonlinear_relative(t, s.altitude_m, s.inclination_deg, state, True, j2_pole=pole)
             entry["cases"][design] = {k: summarize(t, model(v)) for k,v in models.items()}
             ax.plot(t/3600, model(nominal)[quantity], label=design)
         ax.axhline(reference, linestyle="--", label="threshold" if name == "communications" else "target")
