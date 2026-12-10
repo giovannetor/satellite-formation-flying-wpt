@@ -1,0 +1,264 @@
+{
+  "scenario": {
+    "altitude_m": 550000.0,
+    "inclination_deg": 51.6,
+    "radial_amplitude_m": 40.0,
+    "normal_amplitude_m": 30.0,
+    "baseline_offset_m": 250.0,
+    "baseline_phase_deg": 0.0,
+    "periods": 3,
+    "sample_step_s": 10.0,
+    "range_margin_m": 5.0,
+    "angle_margin_deg": 1.0
+  },
+  "optical_model": {
+    "optical_power_w": 100.0,
+    "beam_waist_m": 0.025,
+    "divergence_rad": 0.0005,
+    "receiver_radius_m": 0.04,
+    "conversion_efficiency": 0.35,
+    "max_angle_deg": 20.0,
+    "max_range_m": 350.0,
+    "min_range_m": 100.0
+  },
+  "period_s": 5738.992815014798,
+  "dense_step_s": 1.9998813387204548,
+  "optimizer": {
+    "offset_m": 180.62305898703377,
+    "phase_deg": 89.99995822071446,
+    "objective_mean_proxy_w": 11.212914357906097,
+    "converged_feasible_starts": 9,
+    "starts": 9,
+    "minimum_scaled_constraint_slack": -4.400106945467996e-12,
+    "solver_message": "Optimization terminated successfully"
+  },
+  "cases": {
+    "baseline": {
+      "initial_rtn_si": [
+        40.0,
+        250.0,
+        30.0,
+        0.0,
+        -0.08758589543086417,
+        -0.0
+      ],
+      "initial_chief_eci_si": [
+        6928137.0,
+        0.0,
+        0.0,
+        0.0,
+        4711.460906828326,
+        5944.384258241161
+      ],
+      "initial_deputy_eci_si": [
+        6928177.0,
+        131.77614134980237,
+        214.55779773980927,
+        -0.2737059232214506,
+        4711.433704936061,
+        5944.349937994559
+      ],
+      "metrics": {
+        "CW": {
+          "min_range_m": 170.00000157645425,
+          "max_range_m": 329.9999987944414,
+          "max_angle_deg": 11.920138023569447,
+          "duty_fraction": 1.0,
+          "energy_wh": 32.11572865361803,
+          "mean_received_w": 6.7152679270678375
+        },
+        "two_body": {
+          "min_range_m": 169.65060613690144,
+          "max_range_m": 329.8507864888567,
+          "max_angle_deg": 11.937749379550413,
+          "duty_fraction": 1.0,
+          "energy_wh": 32.167154989740865,
+          "mean_received_w": 6.726020964288227
+        },
+        "J2": {
+          "min_range_m": 166.86100903676785,
+          "max_range_m": 328.173393525003,
+          "max_angle_deg": 12.06312225695277,
+          "duty_fraction": 1.0,
+          "energy_wh": 32.627974225530146,
+          "mean_received_w": 6.822376387752146
+        }
+      },
+      "validation": {
+        "cw_analytic_vs_numeric_max_position_m": 1.0754414827440157e-08,
+        "cw_vs_two_body_max_position_m": 0.5072716058243597,
+        "chief_two_body_max_relative_energy_drift": 4.842641794865664e-12,
+        "deputy_two_body_max_relative_energy_drift": 4.773618459810351e-12,
+        "two_body_vs_j2_max_position_m": 5.180839178947577
+      },
+      "access_windows_s": {
+        "CW": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "two_body": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "J2": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ]
+      }
+    },
+    "optimized": {
+      "initial_rtn_si": [
+        40.0,
+        180.62305898703377,
+        2.187558275374185e-05,
+        0.0,
+        -0.08758589543086417,
+        -0.032844710786565326
+      ],
+      "initial_chief_eci_si": [
+        6928137.0,
+        0.0,
+        0.0,
+        0.0,
+        4711.460906828326,
+        5944.384258241161
+      ],
+      "initial_deputy_eci_si": [
+        6928177.0,
+        112.19359501312326,
+        141.5531231582873,
+        -0.19775040446051442,
+        4711.459445121012,
+        5944.32953657536
+      ],
+      "metrics": {
+        "CW": {
+          "min_range_m": 105.00000138554422,
+          "max_range_m": 262.3440073742448,
+          "max_angle_deg": 16.60154959249056,
+          "duty_fraction": 1.0,
+          "energy_wh": 53.625695779499424,
+          "mean_received_w": 11.212914357906087
+        },
+        "two_body": {
+          "min_range_m": 104.82707404389441,
+          "max_range_m": 262.26787535153215,
+          "max_angle_deg": 16.6298445743281,
+          "duty_fraction": 1.0,
+          "energy_wh": 53.672821897049324,
+          "mean_received_w": 11.222768236954677
+        },
+        "J2": {
+          "min_range_m": 103.40192847188591,
+          "max_range_m": 261.2527918881529,
+          "max_angle_deg": 16.845901015105305,
+          "duty_fraction": 1.0,
+          "energy_wh": 54.12543054114961,
+          "mean_received_w": 11.317406859170646
+        }
+      },
+      "validation": {
+        "cw_analytic_vs_numeric_max_position_m": 3.630646718988963e-09,
+        "cw_vs_two_body_max_position_m": 0.2634275101112874,
+        "chief_two_body_max_relative_energy_drift": 4.842641794865664e-12,
+        "deputy_two_body_max_relative_energy_drift": 4.762740477900273e-12,
+        "two_body_vs_j2_max_position_m": 3.7200239314853345
+      },
+      "access_windows_s": {
+        "CW": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "two_body": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ],
+        "J2": [
+          [
+            0.0,
+            17216.978445044395
+          ]
+        ]
+      }
+    }
+  },
+  "cw_mean_power_change_percent": 66.97642565695969,
+  "pointing_sensitivity_10_deg": {
+    "baseline": {
+      "metrics": {
+        "min_range_m": 170.00000157645425,
+        "max_range_m": 329.9999987944414,
+        "max_angle_deg": 11.920138023569447,
+        "duty_fraction": 0.6450226507143687,
+        "energy_wh": 20.402813689805754,
+        "mean_received_w": 4.26614516117037
+      },
+      "access_windows_s": [
+        [
+          760.954849383133,
+          2108.8748716807195
+        ],
+        [
+          3126.814473089431,
+          5480.674808763406
+        ],
+        [
+          6498.614410172118,
+          7848.5343138084245
+        ],
+        [
+          8866.473915217137,
+          11220.334250891112
+        ],
+        [
+          12238.273852299822,
+          13586.19387459741
+        ],
+        [
+          14606.133357344843,
+          16957.9938116801
+        ]
+      ]
+    },
+    "optimized": {
+      "metrics": {
+        "min_range_m": 105.00000138554422,
+        "max_range_m": 262.3440073742448,
+        "max_angle_deg": 16.60154959249056,
+        "duty_fraction": 0.35160878150772445,
+        "energy_wh": 10.552434854784915,
+        "mean_received_w": 2.206471106325866
+      },
+      "access_windows_s": [
+        [
+          3294.8045055419493,
+          5312.684776310888
+        ],
+        [
+          9034.463947669654,
+          11052.344218438593
+        ],
+        [
+          14774.12338979736,
+          16792.003660566297
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Illustrative inputs, not ORiS mission data.",
+    "Sampled constraints, not continuous-time certification.",
+    "No real attitude, steering, thermal, occultation, drag or collision avoidance model.",
+    "GMAT cross-validation not executed."
+  ]
+}
