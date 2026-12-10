@@ -89,7 +89,7 @@ A small local cache avoids repeating identical model evaluations during the opti
 
 For the original power study, the maximum CW versus two-body position discrepancy over three periods was approximately 0.26 m; adding J2 changed the relative trajectory by about 3.72 m compared with the two-body model. These discrepancies depend on the initial phase and numerical settings. The perturbed case can consume part of the nominal margin, which is why the linearized solution alone is not enough.
 
-The test suite includes 14 automated checks: analytical versus numerical CW, frame transforms, small-separation nonlinear agreement, J2 acceleration, optical capture and gates, quadrature, access windows, the three optimizers and vectorized RTN projection. All 14 passed locally and all three applications were executed. An external NASA GMAT comparison is documented but has not been performed. See [VALIDATION.md](docs/VALIDATION.md) for the procedure and [Actions](https://github.com/giovannetor/satellite-formation-flying-wpt/actions) for CI status.
+The test suite includes 14 automated checks covering CW solutions, frame transforms, nonlinear propagation, application models and optimization. NASA GMAT R2026a was also run for the three published v0.2.0 formations and their shared baseline. Two-body and pole-aligned J2 comparisons met the benchmark tolerances. The repository's fixed-pole J2 produced a maximum absolute position difference of about 7.36 m over three orbits. See [the GMAT benchmark](validation/gmat/README.md) for the settings, results and archived ephemerides, and [Actions](https://github.com/giovannetor/satellite-formation-flying-wpt/actions) for CI status.
 
 ## Getting started
 
@@ -139,7 +139,7 @@ To change the altitude or optical parameters, start with [examples/custom_scenar
 
 The current orbit family is deliberately small. The optimizer is local, with several starting points, and the separation constraints are checked on discrete samples rather than certified continuously. No relative navigation uncertainty, maneuver cost, collision probability, drag, solar radiation pressure or station-keeping controller is included. The optical model assumes ideal beam centering within a geometric pointing envelope, not real attitude control or tracking jitter.
 
-A useful next step would be to compare the nonlinear propagation against GMAT, extend the simulation horizon, introduce relative orbital elements or uncertainty propagation, and eventually optimize a wider formation family with maneuver and robustness constraints.
+A useful next step would be to extend the simulation horizon, introduce relative orbital elements or uncertainty propagation, and eventually optimize a wider formation family with maneuver and robustness constraints.
 
 ## References
 
