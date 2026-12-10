@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.pybuild/
+build/
+dist/
+.DS_Store
+.vscode/
+.idea/
+results/*_history.csv
