@@ -2,8 +2,7 @@ name: Tagged release offline J2 check
 run-name: Offline J2 check for ${{ inputs.tag || github.ref_name }}
 
 on:
-  push:
-    tags: ['**']
+  create:
   workflow_dispatch:
     inputs:
       tag:
@@ -16,7 +15,7 @@ permissions:
 
 jobs:
   offline-j2:
-    if: github.event_name == 'workflow_dispatch' || github.event.created
+    if: github.event_name == 'workflow_dispatch' || github.event.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -38,8 +37,8 @@ jobs:
           peeled_sha=$(awk -v ref="${ref}^{}" '$2 == ref { print $1 }' <<< "$refs")
           commit="${peeled_sha:-$tag_sha}"
           test -n "$commit"
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_SHA" != "$tag_sha" && "$GITHUB_SHA" != "$commit" ]]; then
-            echo "Tag $RELEASE_TAG no longer points to the object from this push" >&2
+          if [[ "$GITHUB_EVENT_NAME" == create && "$GITHUB_SHA" != "$tag_sha" && "$GITHUB_SHA" != "$commit" ]]; then
+            echo "Tag $RELEASE_TAG no longer points to the newly created object" >&2
             exit 1
           fi
 
