@@ -53,3 +53,25 @@ With A and C fixed, maximize period-mean P_proxy by varying b in [90,300] m and 
 The analytic family is periodic, so one orbit covers nominal recurring behavior. SLSQP is launched from nine phase values. Converged feasible candidates are compared by objective, then evaluated on a denser three-orbit grid. This approach does not prove a global optimum or feasibility between samples. Smooth proxy optimization is equivalent to gated power on a feasible nominal grid, but not necessarily in a perturbed or tighter envelope case.
 
 Energy is trapezoidal integration of received power divided by 3600. Duty fraction is time-weighted gate availability. Access windows approximate gate changes by midpoints between adjacent samples, so crossing times have grid-dependent resolution.
+
+## Additional application models
+
+The same bounded CW family, design variables and 721-point nominal grid are used for each application. The optimizer accepts a model, dimensionless loss and vector of nonnegative normalized margins. Its cache is local to each solve. The RTN post-processing is vectorized across epochs.
+
+### Optical communications
+
+The aperture capture fraction and geometric efficiency proxy are unchanged, but photovoltaic conversion is replaced by a lumped optical efficiency of 0.5. Illustrative transmitter power is 1 mW and detector sensitivity is 50 microwatts. With detector power P_det, define the pre-gate optical margin in dB:
+
+    M(t) = 10 log10(P_det(t) / P_sens)
+
+The calculation clips the ratio to a small positive floating-point value before taking the logarithm; a zero-power geometry cannot satisfy the margin. The nominal objective maximizes the time mean of M (not the dB of mean linear power). Constraints are 100–350 m range with the existing 5 m design margins, a 15 degree geometric pointing envelope with 1 degree margin, and M >= 1 dB at each nominal sample. Access after propagation requires actual geometric gates and M >= 0 dB. The 1 dB design margin is a buffer, not the physical access threshold.
+
+This is an illustrative optical power budget, not a communications performance or data-rate model. It has no wavelength-dependent detector noise, modulation, bandwidth, BER, tracking-error distribution or acquisition dynamics. It cannot certify a communications link.
+
+### Proximity geometry
+
+For a target separation d_ref = 220 m, the objective minimizes the time mean of ((d(t) - d_ref) / 100 m)^2; the reported metric is the RMS separation error in metres. Only the range constraints apply (100–350 m, with 5 m nominal design margin). Pointing constraints are irrelevant to this specific geometry-only objective. Availability here is the fraction of time inside the range envelope, not operational availability or a probability of safety.
+
+This is a passive relative-orbit stand-off trade study. It does not model approach maneuvers, docking, station keeping, navigation uncertainty, collision probability or conjunction avoidance. Fixed radial and normal amplitudes prevent a trivial constant-distance design. The results are conditional on that selected orbit family, not a global optimum across arbitrary relative trajectories.
+
+Both additional applications are evaluated for baseline and optimized initial states in CW, nonlinear two-body and J2 propagation, on the same dense three-orbit time grid. These are deterministic model comparisons, not experimental validation. See [the application notes](APPLICATIONS.md).

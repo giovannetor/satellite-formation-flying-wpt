@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formation-wpt"
-version = "0.1.0"
-description = "Educational satellite formation flying and optical power transfer trade study"
+version = "0.2.0"
+description = "Preliminary satellite formation flying and relative orbit design studies"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "matplotlib>=3.7,<4"]

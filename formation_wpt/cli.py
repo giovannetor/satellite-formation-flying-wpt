@@ -1,4 +1,4 @@
-"""Run the reproducible baseline/optimization/validation case study."""
+"""Run bounded relative-orbit design studies and numerical cross-checks."""
 import argparse
 import csv
 import json
@@ -70,7 +70,7 @@ def run(output, include_j2=True):
     for name,(models,_) in histories.items():
         p = evaluate(models['CW'],tight)
         summary['pointing_sensitivity_10_deg'][name] = {'metrics':metrics(t,p),'access_windows_s':access_windows(t,p['active'])}
-    summary['limitations'] = ['Illustrative inputs, not ORiS mission data.', 'Sampled constraints, not continuous-time certification.',
+    summary['limitations'] = ['Illustrative inputs, not operational mission data.', 'Sampled constraints, not continuous-time certification.',
                               'No real attitude, steering, thermal, occultation, drag or collision avoidance model.',
                               'GMAT cross-validation not executed.']
     (output/'summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
@@ -108,11 +108,19 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',default='results',help='Directory for generated files')
     parser.add_argument('--no-j2',action='store_true',help='Skip J2 sensitivity case')
+    parser.add_argument('--case', choices=['all','power','communications','proximity'], default='all')
     args=parser.parse_args()
-    summary=run(args.output,not args.no_j2)
-    print(json.dumps({'baseline':summary['cases']['baseline']['metrics']['CW'],
-                      'optimized':summary['cases']['optimized']['metrics']['CW'],
-                      'optimizer':summary['optimizer'], 'validation':summary['cases']['optimized']['validation']},indent=2))
+    reports = {}
+    if args.case in ('all','power'):
+        summary=run(args.output,not args.no_j2)
+        reports['power'] = {'baseline':summary['cases']['baseline']['metrics']['CW'],
+                            'optimized':summary['cases']['optimized']['metrics']['CW'],
+                            'optimizer':summary['optimizer'], 'validation':summary['cases']['optimized']['validation']}
+    if args.case != 'power':
+        from .applications import run_applications
+        cases = ('communications','proximity') if args.case == 'all' else (args.case,)
+        reports.update(run_applications(args.output, not args.no_j2, cases))
+    print(json.dumps(reports, indent=2, allow_nan=False))
 
 
 if __name__=='__main__': main()

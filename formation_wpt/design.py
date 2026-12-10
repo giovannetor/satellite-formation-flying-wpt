@@ -1,5 +1,6 @@
 """Constrained preliminary design of a bounded CW formation family."""
 from dataclasses import dataclass
+from functools import lru_cache
 import numpy as np
 from scipy.optimize import minimize
 from .dynamics import mean_motion, bounded_state, cw_analytic
@@ -36,27 +37,32 @@ class Scenario:
                              self.normal_amplitude_m, phase)
 
 
-def optimize(s=Scenario(), optical=OpticalModel()):
-    """Optimize offset (scaled by 100 m) and phase; amplitudes held fixed.
+def periodic_mean(values):
+    """Mean on an equally spaced grid including both interval endpoints."""
+    return float(np.mean((values[:-1]+values[1:])/2))
 
-    Constraints are enforced on a one-orbit grid with margins. Because the
-    analytic bounded family is periodic this covers the nominal CW horizon.
-    Dense independent checks are performed by the CLI after optimization.
-    Multi-start SLSQP is heuristic, not a proof of global optimality.
+
+def solve_design(s, model, loss, margins):
+    """Minimize a dimensionless loss with nonnegative sampled margins.
+
+    A small cache avoids repeating the same propagation for objective,
+    constraint and finite-difference evaluations. Each application supplies
+    its own model, loss and constraints; the bounded orbit family is shared.
     """
     t = np.linspace(0, s.period_s, 721)
-    def pred(q):
-        p = cw_analytic(t, s.initial(100*q[0], q[1]), s.n)[:, :3]
-        return evaluate(p, optical)
+    n = s.n
+
+    @lru_cache(maxsize=32)
+    def prediction(offset_scaled, phase):
+        state = s.initial(100*offset_scaled, phase)
+        return model(cw_analytic(t, state, n)[:, :3])
+
     def objective(q):
-        a = pred(q)["proxy_w"]
-        return -float(np.mean((a[:-1]+a[1:])/2))/optical.optical_power_w
+        return loss(prediction(*q))
+
     def constraints(q):
-        p = pred(q)
-        d, a = p["distance_m"], p["angle_deg"]
-        return np.r_[(d-optical.min_range_m-s.range_margin_m)/100,
-                     (optical.max_range_m-s.range_margin_m-d)/100,
-                     (optical.max_angle_deg-s.angle_margin_deg-a)/20]
+        return margins(prediction(*q))
+
     outcomes = []
     for phase in np.linspace(-np.pi, np.pi, 9):
         res = minimize(objective, [s.baseline_offset_m/100, phase], method="SLSQP",
@@ -69,7 +75,22 @@ def optimize(s=Scenario(), optical=OpticalModel()):
         raise RuntimeError("No feasible converged design from the tested starts")
     best = min(outcomes, key=lambda a:a.fun)
     return {"offset_m": float(100*best.x[0]), "phase_deg": float(np.rad2deg(best.x[1])),
-            "objective_mean_proxy_w": float(-best.fun*optical.optical_power_w),
             "converged_feasible_starts": len(outcomes), "starts":9,
             "minimum_scaled_constraint_slack": float(np.min(constraints(best.x))),
-            "solver_message": str(best.message)}
+            "solver_message": str(best.message)}, float(best.fun)
+
+
+def optimize(s=Scenario(), optical=OpticalModel()):
+    """Maximize mean electrical power within range and pointing margins."""
+    def loss(p):
+        return -periodic_mean(p["proxy_w"])/optical.optical_power_w
+
+    def margins(p):
+        d, a = p["distance_m"], p["angle_deg"]
+        return np.r_[(d-optical.min_range_m-s.range_margin_m)/100,
+                     (optical.max_range_m-s.range_margin_m-d)/100,
+                     (optical.max_angle_deg-s.angle_margin_deg-a)/20]
+
+    solution, value = solve_design(s, lambda r: evaluate(r, optical), loss, margins)
+    solution["objective_mean_proxy_w"] = -value*optical.optical_power_w
+    return solution

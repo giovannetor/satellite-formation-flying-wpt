@@ -1,133 +1,145 @@
-# Satellite Formation Flying for Wireless Power Transfer
+# Satellite Formation Flying & Relative Orbit Optimization
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-SLSQP-0054A6?logo=scipy&logoColor=white) ![License](https://img.shields.io/badge/License-MIT-blue)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![SciPy](https://img.shields.io/badge/SciPy-SLSQP-0054A6?logo=scipy&logoColor=white) ![Tests](https://github.com/giovannetor/satellite-formation-flying-wpt/actions/workflows/tests.yml/badge.svg) ![License](https://img.shields.io/badge/License-MIT-blue)
 
-How close should two satellites fly if one is meant to transfer energy to the other using a laser? Getting closer improves optical capture, but it also reduces separation margins and can make pointing more demanding. This project explores that trade-off through a small, reproducible astrodynamics study in Python.
+Two satellites can follow many different relative trajectories even when they share the same reference orbit. Which geometry makes sense depends on what the spacecraft need to do: stay at a certain separation, maintain an optical link or transfer energy.
 
-The goal is to design a bounded relative orbit, optimize its geometry for an illustrative optical link and check whether the result still holds when the orbital model becomes more realistic.
+This Python project explores those trade-offs using a simple bounded formation in low Earth orbit. It combines analytical relative dynamics, numerical propagation, constrained optimization and a few mission-specific models. The aim is preliminary design and understanding the physics, rather than a flight-ready simulator.
 
-![Three-dimensional relative trajectories in the chief satellite's RTN frame](results/relative_orbits.png)
+![Baseline and optimized relative orbits in the chief RTN frame](results/relative_orbits.png)
 
-*Baseline and optimized trajectories in the rotating radial, along-track and normal (RTN) frame. The chief spacecraft is at the origin.*
+*Example from the power-transfer case. The chief spacecraft is at the origin; the other trajectories are expressed in its rotating radial, along-track and normal frame.*
 
-## What the simulation found
+## Three applications, one orbital model
 
-For the nominal three-orbit case, the optimized formation improves the mean received electrical power proxy from **6.72 W to 11.21 W (+67.0%)**, while satisfying the sampled range and pointing constraints.
+All three cases use the same reference orbit, fixed radial and normal amplitudes and baseline geometry. Only the mean along-track offset and the cross-track phase are optimized. Each case has a different objective and its own constraints.
 
-| Metric | Baseline | Optimized |
-|:--|--:|--:|
-| Along-track offset | 250.00 m | 180.62 m |
-| Minimum separation | 170.00 m | 105.00 m |
-| Maximum separation | 330.00 m | 262.34 m |
-| Maximum off-axis angle | 11.92° | 16.60° |
-| Mean electrical power proxy | 6.72 W | 11.21 W |
-| Integrated energy proxy | 32.12 Wh | 53.63 Wh |
-| Nominal link availability | 100% | 100% |
+| Application | Objective | Baseline | Optimized |
+|:--|:--|--:|--:|
+| Wireless power transfer | Mean electrical power proxy | 6.72 W | 11.21 W |
+| Optical communications | Mean optical margin | 2.49 dB | 3.99 dB |
+| Proximity geometry | RMS error from target separation | 65.03 m | 55.87 m |
 
-![Received power comparison over three orbits](results/power.png)
+The values are from a local run over three nominal orbits with the assumptions below. All three are reproduced by the CLI. The comparison is within the selected orbit family, not a proof of globally optimal formation design.
 
-The improvement comes with a cost: the optimized formation is more demanding in terms of pointing. If the allowed off-axis angle is reduced from 20° to 10°, without re-optimizing, its availability drops to 35.2%, compared with 64.5% for the baseline. This is a useful reminder that maximizing power alone does not necessarily produce a better mission design.
+### 1. Wireless power transfer
+
+A Gaussian beam model estimates how much light reaches a circular receiving aperture. A simplified off-axis efficiency factor and an assumed optical-to-electrical efficiency turn that into an electrical power proxy.
+
+![Received power comparison](results/power.png)
+
+Bringing the spacecraft closer improves capture. In this example the mean power proxy increases by about 67%, from 6.72 to 11.21 W, and the integrated energy changes from 32.12 to 53.63 Wh. The minimum nominal separation falls from 170 to 105 m, however, and the maximum off-axis angle increases from 11.92 to 16.60 degrees.
 
 <p align="center">
-  <img src="results/range.png" width="49%" alt="Inter-spacecraft distance over time" />
-  <img src="results/pointing.png" width="49%" alt="Off-axis pointing angle over time" />
+  <img src="results/range.png" width="49%" alt="Power case: separation over time" />
+  <img src="results/pointing.png" width="49%" alt="Power case: off-axis angle over time" />
 </p>
 
-## The scenario
+There is a clear trade-off here: reducing the permitted angle from 20 to 10 degrees without re-optimizing cuts the optimized geometry's nominal link availability to about 35%, against about 65% for the baseline.
 
-Two spacecraft share a near-circular LEO reference orbit. The transmitting spacecraft is the chief; the receiving spacecraft follows a bounded relative trajectory. The radial and cross-track amplitudes are fixed, while the mean along-track offset and cross-track phase are free design variables.
+### 2. Optical communications
 
-| Assumption | Value |
+The same aperture model is used with a different transmitter power, optical efficiency and receiver sensitivity. The objective now maximizes mean optical power margin in dB, with a tighter pointing envelope and a minimum margin constraint at every nominal design sample.
+
+The baseline minimum margin is 0.36 dB; the optimized result reaches about 1.53 dB, above the 1 dB design requirement. Both geometries meet the physical 0 dB access threshold in the nominal run. This is an optical power-margin proxy, not a BER, modulation or data-rate prediction.
+
+### 3. Proximity geometry
+
+For a stand-off target of 220 m, the objective minimizes the RMS deviation from the target while enforcing the sampled separation envelope. No optical pointing constraint is used in this case.
+
+The error drops from 65.03 to 55.87 m (about 14%). The optimized trajectory still varies between approximately 140 and 298 m. With the chosen fixed orbital amplitudes it is not possible to independently control distance at every instant. This case is therefore a geometry study, not a rendezvous, docking or station-keeping controller.
+
+Further details and additional numerical comparisons are in [the application notes](docs/APPLICATIONS.md).
+
+## Reference scenario
+
+| Parameter | Value |
 |:--|--:|
-| Chief altitude / inclination | 550 km / 51.6° |
-| Simulation horizon | 3 orbits (4.78 h) |
-| Radial / cross-track amplitude | 40 m / 30 m |
-| Allowed separation | 100–350 m |
-| Allowed off-axis angle | 20° |
-| Nominal design margins | 5 m / 1° |
-| Optical transmitted power | 100 W |
-| Effective beam waist / divergence | 25 mm / 0.5 mrad |
-| Receiver radius | 40 mm |
-| Optical-to-electrical efficiency | 35% |
+| Circular orbit altitude | 550 km |
+| Inclination | 51.6° |
+| Simulation horizon | 3 orbital periods (4.78 h) |
+| Radial / normal amplitude | 40 m / 30 m |
+| Baseline along-track offset | 250 m |
+| Physical separation envelope | 100–350 m |
+| Nominal range margin | 5 m |
+| Nominal optical pointing margin | 1° |
+| Power transfer: transmitter / efficiency / pointing limit | 100 W / 35% / 20° |
+| Communications: transmitter / sensitivity / pointing limit | 1 mW / 50 µW / 15° |
+| Communications: optical efficiency / minimum design margin | 50% / 1 dB |
+| Optical beam waist / divergence / receiver radius | 25 mm / 0.5 mrad / 40 mm |
+| Proximity target separation | 220 m |
 
-These are deliberately illustrative inputs, not specifications from a real spacecraft or company.
+These are illustrative design inputs, not parameters of an operational spacecraft.
 
-## How it works
+## Modeling and optimization
 
-**1. Relative orbital dynamics.** The first model uses the analytical Clohessy–Wiltshire equations for small separations around a circular reference orbit. A bounded family is constructed by removing the first-order secular drift term.
+The analytical starting point is the Clohessy–Wiltshire (CW) model. For a circular reference orbit with mean motion $n$, radial, along-track and normal coordinates are denoted by $x$, $y$ and $z$. The bounded family used here is
 
-$$x(t)=A\cos(nt),\qquad y(t)=b-2A\sin(nt),\qquad z(t)=C\cos(nt+\phi)$$
+$$x(t)=A\cos(nt),\qquad y(t)=b-2A\sin(nt),\qquad z(t)=C\cos(nt+\phi).$$
 
-Here, $n$ is the chief's mean motion, $A$ and $C$ are fixed amplitudes, and $b$ and $\phi$ are the two design variables.
+Here $A$ and $C$ are fixed amplitudes, while $b$ and $\phi$ are the design variables. The initial velocities follow by differentiation. This removes the secular term of the linearized solution but does not guarantee bounded nonlinear relative motion indefinitely.
 
-**2. Optical transfer.** A simplified Gaussian beam model estimates the fraction captured by the receiving aperture. A geometric off-axis factor and an assumed conversion efficiency produce an electrical power proxy. Transfer is enabled only within the prescribed range and pointing envelope.
+The shared optimizer uses multi-start SLSQP, with normalized variables and constraints evaluated at 721 points over one period. The nominal solution is checked again on a denser three-orbit grid (about 2 s between samples). Both spacecraft are also propagated independently with nonlinear central gravity and then with J2, and their relative positions are reconstructed in the chief RTN frame.
 
-**3. Constrained optimization.** SciPy's SLSQP solver searches for the offset and phase that maximize mean power. Nine starting phases are tested, with range and angular margins enforced on a one-orbit grid. The selected solution is evaluated again on a denser three-orbit grid.
+A small local cache avoids repeating identical model evaluations during the optimization. The inertial-to-RTN projection is vectorized over the time history, with a test against the scalar implementation. The full derivation and assumptions are in [MODEL.md](docs/MODEL.md).
 
-**4. Model cross-check.** Both spacecraft are propagated independently in an inertial Cartesian frame using central gravity, then with Earth's J2 perturbation. Their relative positions are reconstructed in the chief's RTN frame and compared with the analytical solution.
+## Numerical checks
 
-For derivations, coordinate transformations and the optical equations, see [the technical model](docs/MODEL.md).
+![Model discrepancy in the power transfer example](results/model_comparison.png)
 
-## Numerical verification
+For the original power study, the maximum CW versus two-body position discrepancy over three periods was approximately 0.26 m; adding J2 changed the relative trajectory by about 3.72 m compared with the two-body model. These discrepancies depend on the initial phase and numerical settings. The perturbed case can consume part of the nominal margin, which is why the linearized solution alone is not enough.
 
-![Differences between the analytical and nonlinear orbital models](results/model_comparison.png)
+The test suite includes 14 automated checks: analytical versus numerical CW, frame transforms, small-separation nonlinear agreement, J2 acceleration, optical capture and gates, quadrature, access windows, the three optimizers and vectorized RTN projection. All 14 passed locally and all three applications were executed. An external NASA GMAT comparison is documented but has not been performed. See [VALIDATION.md](docs/VALIDATION.md) for the procedure and [Actions](https://github.com/giovannetor/satellite-formation-flying-wpt/actions) for CI status.
 
-| Check (optimized case) | Maximum discrepancy |
-|:--|--:|
-| Analytical CW vs numerical CW | 3.63 × 10⁻⁹ m |
-| CW vs nonlinear two-body | 0.263 m |
-| Nonlinear two-body vs J2 | 3.720 m |
+## Getting started
 
-The J2 case reduces the minimum separation to 103.40 m. It stays above the assumed 100 m limit during the sampled interval, but consumes part of the original design margin. A longer simulation and station-keeping analysis would be needed before drawing operational conclusions.
+Python 3.10 or later. No API keys or commercial software are required.
 
-All nine automated tests passed in the bundled development run. They cover relative dynamics, frame transformations, gravity, optical gates, energy integration, access windows and optimizer feasibility. These are internal numerical checks, not flight validation. The [verification notes](docs/VALIDATION.md) include a procedure for an external NASA GMAT comparison, which has not yet been performed.
-
-## Run it locally
-
-Python 3.10 or later is required. No paid software or API keys are needed.
-
-```bash
+~~~bash
 git clone https://github.com/giovannetor/satellite-formation-flying-wpt.git
 cd satellite-formation-flying-wpt
 python -m venv .venv
-```
+~~~
 
-Activate the virtual environment (`source .venv/bin/activate` on Linux/macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell), then run:
+Activate the environment: on Linux/macOS, use `source .venv/bin/activate`; on Windows PowerShell, use `.\.venv\Scripts\Activate.ps1`. Then:
 
-```bash
+~~~bash
 python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m formation_wpt.cli --output results
-```
+~~~
 
-On Windows, if activation is blocked, use `.venv\Scripts\python.exe` instead of `python` for the three commands above.
+The default command runs all three applications. To run only one:
 
-The simulation generates five plots, a JSON summary and two time-history CSVs. The CSVs are excluded from Git and can be regenerated locally. To explore an alternative altitude and transmitted power, run:
+~~~bash
+python -m formation_wpt.cli --case power --output results
+python -m formation_wpt.cli --case communications --output results
+python -m formation_wpt.cli --case proximity --output results
+~~~
 
-```bash
-python examples/custom_scenario.py
-```
+Use `--no-j2` to omit the perturbation sensitivity run. Each application writes its own summary; the power case also writes two time-history CSVs. A complete run produces seven plots and three JSON summaries. The CSVs are excluded from Git and can be regenerated locally.
 
-The pinned development dependencies are in [requirements-tested.txt](requirements-tested.txt); use Python 3.13 for that environment.
+To change the altitude or optical parameters, start with [examples/custom_scenario.py](examples/custom_scenario.py). The case dataclasses in `design.py`, `power.py` and `applications.py` hold the assumptions.
 
-## Repository map
+## Repository layout
 
 | Path | Purpose |
 |:--|:--|
-| [`formation_wpt/dynamics.py`](formation_wpt/dynamics.py) | CW dynamics, inertial propagation, RTN transforms and J2 |
-| [`formation_wpt/power.py`](formation_wpt/power.py) | Optical model, power, energy and access windows |
-| [`formation_wpt/design.py`](formation_wpt/design.py) | Scenario and constrained optimization |
-| [`formation_wpt/cli.py`](formation_wpt/cli.py) | Reproducible simulation and plot generation |
-| [`tests/`](tests/) | Automated numerical checks |
-| [`results/summary.json`](results/summary.json) | Machine-readable results and initial states |
-| [`docs/`](docs/) | Model assumptions, verification and study notes |
-| [`examples/`](examples/) | An alternative simulation scenario |
+| [formation_wpt/dynamics.py](formation_wpt/dynamics.py) | CW solutions, inertial propagation, RTN and J2 |
+| [formation_wpt/design.py](formation_wpt/design.py) | Scenario, shared constrained optimizer and power objective |
+| [formation_wpt/power.py](formation_wpt/power.py) | Gaussian capture, optical gates, power and access windows |
+| [formation_wpt/applications.py](formation_wpt/applications.py) | Communications and proximity objectives and outputs |
+| [formation_wpt/cli.py](formation_wpt/cli.py) | Command-line studies and plot generation |
+| [tests/](tests/) | Automated numerical checks |
+| [results/](results/) | Generated results |
+| [docs/](docs/) | Equations, application assumptions and verification |
+| [examples/](examples/) | An alternative simulation scenario |
 
-## Where to take this next
+## Limitations and next steps
 
-The model currently assumes ideal beam centering within a pointing cone. It does not include realistic attitude control, tracking jitter, eclipses, thermal constraints, atmospheric drag, solar radiation pressure or station-keeping costs. Its sampled separation constraints are not a collision safety guarantee, and the two-variable optimization is not a proof of global optimality.
+The current orbit family is deliberately small. The optimizer is local, with several starting points, and the separation constraints are checked on discrete samples rather than certified continuously. No relative navigation uncertainty, maneuver cost, collision probability, drag, solar radiation pressure or station-keeping controller is included. The optical model assumes ideal beam centering within a geometric pointing envelope, not real attitude control or tracking jitter.
 
-The most useful extensions would be an independent GMAT cross-check, longer-duration propagation, uncertainty analysis and a robust formation design that balances power transfer against pointing and maneuver requirements.
+A useful next step would be to compare the nonlinear propagation against GMAT, extend the simulation horizon, introduce relative orbital elements or uncertainty propagation, and eventually optimize a wider formation family with maneuver and robustness constraints.
 
 ## References
 
@@ -138,4 +150,4 @@ The most useful extensions would be an independent GMAT cross-check, longer-dura
 
 ---
 
-Independent educational portfolio project; not affiliated with ORiS, NASA or a flight mission. The initial code and documentation were developed with AI assistance. The reported numerical results were generated and tested in the development environment. Licensed under [MIT](LICENSE).
+Independent educational portfolio project. Initial implementation and subsequent extensions were developed with AI assistance; numerical results were generated and tested in the development environment. This is not a flight mission or an independently validated engineering product. [MIT license](LICENSE).

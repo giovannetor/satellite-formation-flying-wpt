@@ -95,8 +95,17 @@ def propagate_eci(t, state, use_j2=False):
 
 
 def relative_positions(chief_history, deputy_history):
-    return np.array([rtn_basis(c[:3], c[3:]).T@(d[:3]-c[:3])
-                     for c, d in zip(chief_history, deputy_history)])
+    """Project all relative positions into the instantaneous chief RTN frame."""
+    c, d = np.asarray(chief_history), np.asarray(deputy_history)
+    if c.shape != d.shape or c.ndim != 2 or c.shape[1] != 6:
+        raise ValueError("Chief and deputy histories must have matching (N, 6) shapes")
+    r, v = c[:, :3], c[:, 3:]
+    R = r/np.linalg.norm(r, axis=1, keepdims=True)
+    h = np.cross(r, v)
+    N = h/np.linalg.norm(h, axis=1, keepdims=True)
+    T = np.cross(N, R)
+    dr = d[:, :3]-r
+    return np.column_stack([np.einsum("ij,ij->i", dr, axis) for axis in (R,T,N)])
 
 
 def nonlinear_relative(t, altitude_m, inclination_deg, initial, use_j2=False):

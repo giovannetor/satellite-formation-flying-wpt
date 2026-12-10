@@ -28,3 +28,9 @@ Install GMAT from the NASA software catalog: https://software.nasa.gov/software/
 6. Record software version, input files, exported ephemerides, comparison plots and error metrics. Define an acceptance threshold based on required fidelity and numerical precision before claiming agreement. A nontrivial discrepancy should prompt a units/frame/time/force-model audit, not an adjusted threshold.
 
 No GMAT installation or flight data were available in the development environment, so no independent GMAT or flight comparison is claimed.
+
+## Version 0.2: shared optimizer and additional objectives
+
+The original nine tests are retained. Five added tests check communications power-margin arithmetic and gating, proximity geometry without a pointing constraint, dense-grid improvement and feasibility for each additional objective, and agreement of vectorized RTN projection with the scalar reference. All 14 passed in the local development run (Python 3.13 environment with NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8). The full three-application CLI was also executed. The CI workflow independently runs the tests and regenerates the outputs; consult GitHub Actions for its actual status.
+
+In the nominal dense-grid results, the communications case improves mean optical margin from 2.491 to 3.990 dB while maintaining a minimum margin of about 1.535 dB. The proximity case reduces RMS stand-off error from 65.033 to 55.868 m. The power case retains its previous rounded results. J2 propagation consumes some nominal margins; no robust design, flight verification or GMAT run is claimed.
