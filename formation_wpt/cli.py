@@ -72,7 +72,7 @@ def run(output, include_j2=True):
         summary['pointing_sensitivity_10_deg'][name] = {'metrics':metrics(t,p),'access_windows_s':access_windows(t,p['active'])}
     summary['limitations'] = ['Illustrative inputs, not operational mission data.', 'Sampled constraints, not continuous-time certification.',
                               'No real attitude, steering, thermal, occultation, drag or collision avoidance model.',
-                              'GMAT cross-validation not executed.']
+                              'This CLI runs the Python models. See validation/gmat for the separate v0.2.0 benchmark.']
     (output/'summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
     # One figure per technical view, with labels/units and readable sizes.
     fig = plt.figure(figsize=(8,6),layout='constrained')
