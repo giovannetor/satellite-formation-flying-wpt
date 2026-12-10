@@ -19,13 +19,13 @@
     "required_margin_db": 1.0
   },
   "optimizer": {
-    "offset_m": 200.91478945163348,
-    "phase_deg": -89.99999999999984,
+    "offset_m": 200.91478945137436,
+    "phase_deg": -90.0000000005863,
     "converged_feasible_starts": 9,
     "starts": 9,
-    "minimum_scaled_constraint_slack": -1.1901590823981678e-14,
+    "minimum_scaled_constraint_slack": -3.662758985001346e-12,
     "solver_message": "Optimization terminated successfully",
-    "objective_mean_margin_db": 3.9897313091929334
+    "objective_mean_margin_db": 3.989731309201198
   },
   "cases": {
     "baseline": {
@@ -40,12 +40,12 @@
           ]
         ],
         "mean_margin_db": 2.4911285163300363,
-        "min_margin_db": 0.35613167808769103,
+        "min_margin_db": 0.3561316780876919,
         "max_angle_deg": 11.920138023569447
       },
       "two_body": {
-        "min_range_m": 169.65060655499366,
-        "max_range_m": 329.8507864847417,
+        "min_range_m": 169.65060613690144,
+        "max_range_m": 329.85078648885667,
         "availability": 1.0,
         "windows_s": [
           [
@@ -53,13 +53,13 @@
             17216.978445044395
           ]
         ],
-        "mean_margin_db": 2.498278334982122,
-        "min_margin_db": 0.3597552734226478,
-        "max_angle_deg": 11.937749460444222
+        "mean_margin_db": 2.498278342460961,
+        "min_margin_db": 0.35975527332445695,
+        "max_angle_deg": 11.937749379550413
       },
       "J2": {
-        "min_range_m": 166.8610091378118,
-        "max_range_m": 328.17339356921514,
+        "min_range_m": 166.86100903676785,
+        "max_range_m": 328.173393525003,
         "availability": 1.0,
         "windows_s": [
           [
@@ -67,15 +67,15 @@
             17216.978445044395
           ]
         ],
-        "mean_margin_db": 2.560472109588164,
-        "min_margin_db": 0.40058204236719264,
-        "max_angle_deg": 12.063121497256407
+        "mean_margin_db": 2.560472112653772,
+        "min_margin_db": 0.40058204337920506,
+        "max_angle_deg": 12.06312225695277
       }
     },
     "optimized": {
       "CW": {
-        "min_range_m": 124.58084384636551,
-        "max_range_m": 282.5121558584552,
+        "min_range_m": 124.58084384611413,
+        "max_range_m": 282.51215585819745,
         "availability": 1.0,
         "windows_s": [
           [
@@ -83,13 +83,13 @@
             17216.978445044395
           ]
         ],
-        "mean_margin_db": 3.9897313091929267,
-        "min_margin_db": 1.5348611674543702,
-        "max_angle_deg": 14.000000181465472
+        "mean_margin_db": 3.9897313092011935,
+        "min_margin_db": 1.5348611674613828,
+        "max_angle_deg": 14.000000181446856
       },
       "two_body": {
-        "min_range_m": 124.36328958607575,
-        "max_range_m": 282.4172623138544,
+        "min_range_m": 124.36328921915897,
+        "max_range_m": 282.4172624574162,
         "availability": 1.0,
         "windows_s": [
           [
@@ -97,13 +97,13 @@
             17216.978445044395
           ]
         ],
-        "mean_margin_db": 3.994778415806413,
-        "min_margin_db": 1.53744230897889,
-        "max_angle_deg": 14.02420843671295
+        "mean_margin_db": 3.9947784273840066,
+        "min_margin_db": 1.537442305088402,
+        "max_angle_deg": 14.024208016078521
       },
       "J2": {
-        "min_range_m": 120.77613018388024,
-        "max_range_m": 280.49247679452185,
+        "min_range_m": 120.77613030113724,
+        "max_range_m": 280.4924769883676,
         "availability": 1.0,
         "windows_s": [
           [
@@ -111,9 +111,9 @@
             17216.978445044395
           ]
         ],
-        "mean_margin_db": 4.082347853670396,
-        "min_margin_db": 1.5899690846623158,
-        "max_angle_deg": 14.422933852436042
+        "mean_margin_db": 4.082347854392492,
+        "min_margin_db": 1.58996907936952,
+        "max_angle_deg": 14.422931687108601
       }
     }
   }

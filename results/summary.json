@@ -24,13 +24,13 @@
   "period_s": 5738.992815014798,
   "dense_step_s": 1.9998813387204548,
   "optimizer": {
-    "offset_m": 180.6230589870599,
-    "phase_deg": 90.00002196674411,
+    "offset_m": 180.62305898703377,
+    "phase_deg": 89.99995822071446,
     "converged_feasible_starts": 9,
     "starts": 9,
-    "minimum_scaled_constraint_slack": -4.133227093916503e-12,
+    "minimum_scaled_constraint_slack": -4.400106945467996e-12,
     "solver_message": "Optimization terminated successfully",
-    "objective_mean_proxy_w": 11.212914357903815
+    "objective_mean_proxy_w": 11.212914357906097
   },
   "cases": {
     "baseline": {
@@ -68,28 +68,28 @@
           "mean_received_w": 6.7152679270678375
         },
         "two_body": {
-          "min_range_m": 169.65060655499366,
-          "max_range_m": 329.8507864847417,
-          "max_angle_deg": 11.937749460444222,
+          "min_range_m": 169.65060613690144,
+          "max_range_m": 329.85078648885667,
+          "max_angle_deg": 11.937749379550413,
           "duty_fraction": 1.0,
-          "energy_wh": 32.167154933906225,
-          "mean_received_w": 6.726020952613432
+          "energy_wh": 32.167154989740865,
+          "mean_received_w": 6.726020964288226
         },
         "J2": {
-          "min_range_m": 166.8610091378118,
-          "max_range_m": 328.17339356921514,
-          "max_angle_deg": 12.063121497256407,
+          "min_range_m": 166.86100903676785,
+          "max_range_m": 328.173393525003,
+          "max_angle_deg": 12.06312225695277,
           "duty_fraction": 1.0,
-          "energy_wh": 32.62797420334029,
-          "mean_received_w": 6.822376383112337
+          "energy_wh": 32.627974225530146,
+          "mean_received_w": 6.822376387752146
         }
       },
       "validation": {
-        "cw_analytic_vs_numeric_max_position_m": 1.0754518026605063e-08,
-        "cw_vs_two_body_max_position_m": 0.5072714481908547,
-        "chief_two_body_max_relative_energy_drift": 4.774783944872093e-12,
-        "deputy_two_body_max_relative_energy_drift": 4.745387522144498e-12,
-        "two_body_vs_j2_max_position_m": 5.180839246434684
+        "cw_analytic_vs_numeric_max_position_m": 1.0754414827440157e-08,
+        "cw_vs_two_body_max_position_m": 0.5072716058243597,
+        "chief_two_body_max_relative_energy_drift": 4.842641794865664e-12,
+        "deputy_two_body_max_relative_energy_drift": 4.773618459810351e-12,
+        "two_body_vs_j2_max_position_m": 5.180839178947577
       },
       "access_windows_s": {
         "CW": [
@@ -115,11 +115,11 @@
     "optimized": {
       "initial_rtn_si": [
         40.0,
-        180.6230589870599,
-        -1.1501760322324584e-05,
+        180.62305898703377,
+        2.187558275374185e-05,
         0.0,
         -0.08758589543086417,
-        -0.03284471078657165
+        -0.032844710786565326
       ],
       "initial_chief_eci_si": [
         6928137.0,
@@ -131,44 +131,44 @@
       ],
       "initial_deputy_eci_si": [
         6928177.0,
-        112.19362117074486,
-        141.5531024260452,
-        -0.197750404460543,
+        112.19359501312326,
+        141.5531231582873,
+        -0.19775040446051442,
         4711.459445121012,
         5944.32953657536
       ],
       "metrics": {
         "CW": {
-          "min_range_m": 105.00000138731093,
-          "max_range_m": 262.3440073735748,
-          "max_angle_deg": 16.60154959567412,
+          "min_range_m": 105.00000138554422,
+          "max_range_m": 262.3440073742448,
+          "max_angle_deg": 16.60154959249056,
           "duty_fraction": 1.0,
-          "energy_wh": 53.625695779488524,
-          "mean_received_w": 11.21291435790381
+          "energy_wh": 53.625695779499424,
+          "mean_received_w": 11.212914357906087
         },
         "two_body": {
-          "min_range_m": 104.82707415522347,
-          "max_range_m": 262.2678753143808,
-          "max_angle_deg": 16.629844718787712,
+          "min_range_m": 104.82707404389441,
+          "max_range_m": 262.2678753515321,
+          "max_angle_deg": 16.6298445743281,
           "duty_fraction": 1.0,
-          "energy_wh": 53.67282184893986,
-          "mean_received_w": 11.222768226895186
+          "energy_wh": 53.672821897049324,
+          "mean_received_w": 11.222768236954677
         },
         "J2": {
-          "min_range_m": 103.40192857803555,
-          "max_range_m": 261.2527918639463,
-          "max_angle_deg": 16.845903078171155,
+          "min_range_m": 103.40192847188591,
+          "max_range_m": 261.2527918881529,
+          "max_angle_deg": 16.845901015105305,
           "duty_fraction": 1.0,
-          "energy_wh": 54.12543049443903,
-          "mean_received_w": 11.317406849403653
+          "energy_wh": 54.12543054114961,
+          "mean_received_w": 11.317406859170646
         }
       },
       "validation": {
-        "cw_analytic_vs_numeric_max_position_m": 3.629230981402365e-09,
-        "cw_vs_two_body_max_position_m": 0.263427998733854,
-        "chief_two_body_max_relative_energy_drift": 4.774783944872093e-12,
-        "deputy_two_body_max_relative_energy_drift": 4.763905975325394e-12,
-        "two_body_vs_j2_max_position_m": 3.7200232322051527
+        "cw_analytic_vs_numeric_max_position_m": 3.630646718988963e-09,
+        "cw_vs_two_body_max_position_m": 0.2634275101112874,
+        "chief_two_body_max_relative_energy_drift": 4.842641794865664e-12,
+        "deputy_two_body_max_relative_energy_drift": 4.762740477900273e-12,
+        "two_body_vs_j2_max_position_m": 3.7200239314853345
       },
       "access_windows_s": {
         "CW": [
@@ -192,7 +192,7 @@
       }
     }
   },
-  "cw_mean_power_change_percent": 66.97642565692578,
+  "cw_mean_power_change_percent": 66.97642565695969,
   "pointing_sensitivity_10_deg": {
     "baseline": {
       "metrics": {
@@ -232,12 +232,12 @@
     },
     "optimized": {
       "metrics": {
-        "min_range_m": 105.00000138731093,
-        "max_range_m": 262.3440073735748,
-        "max_angle_deg": 16.60154959567412,
+        "min_range_m": 105.00000138554422,
+        "max_range_m": 262.3440073742448,
+        "max_angle_deg": 16.60154959249056,
         "duty_fraction": 0.35160878150772445,
-        "energy_wh": 10.552434854847043,
-        "mean_received_w": 2.206471106338857
+        "energy_wh": 10.552434854784915,
+        "mean_received_w": 2.206471106325866
       },
       "access_windows_s": [
         [

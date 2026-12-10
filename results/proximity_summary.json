@@ -40,8 +40,8 @@
         "rms_range_error_m": 65.0332143098275
       },
       "two_body": {
-        "min_range_m": 169.65060655499366,
-        "max_range_m": 329.8507864847417,
+        "min_range_m": 169.65060613690144,
+        "max_range_m": 329.85078648885667,
         "availability": 1.0,
         "windows_s": [
           [
@@ -49,11 +49,11 @@
             17216.978445044395
           ]
         ],
-        "rms_range_error_m": 64.86026397852422
+        "rms_range_error_m": 64.86026381850688
       },
       "J2": {
-        "min_range_m": 166.8610091378118,
-        "max_range_m": 328.17339356921514,
+        "min_range_m": 166.86100903676785,
+        "max_range_m": 328.173393525003,
         "availability": 1.0,
         "windows_s": [
           [
@@ -61,7 +61,7 @@
             17216.978445044395
           ]
         ],
-        "rms_range_error_m": 63.46587746367524
+        "rms_range_error_m": 63.46587739032097
       }
     },
     "optimized": {
@@ -78,8 +78,8 @@
         "rms_range_error_m": 55.86830639953779
       },
       "two_body": {
-        "min_range_m": 139.5554364789672,
-        "max_range_m": 297.95663062036107,
+        "min_range_m": 139.5554361348532,
+        "max_range_m": 297.95663073220373,
         "availability": 1.0,
         "windows_s": [
           [
@@ -87,11 +87,11 @@
             17216.978445044395
           ]
         ],
-        "rms_range_error_m": 55.82677934584029
+        "rms_range_error_m": 55.82677935550852
       },
       "J2": {
-        "min_range_m": 135.90623569398113,
-        "max_range_m": 295.9918613471785,
+        "min_range_m": 135.90623547261382,
+        "max_range_m": 295.99186147648624,
         "availability": 1.0,
         "windows_s": [
           [
@@ -99,7 +99,7 @@
             17216.978445044395
           ]
         ],
-        "rms_range_error_m": 55.364666345554944
+        "rms_range_error_m": 55.36466630565968
       }
     }
   }
