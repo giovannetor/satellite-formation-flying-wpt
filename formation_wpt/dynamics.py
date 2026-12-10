@@ -71,23 +71,40 @@ def deputy_initial(chief, relative):
     return np.r_[r+dr, v+dv]
 
 
-def acceleration(r, use_j2=False):
+def acceleration(r, use_j2=False, *, pole=None):
+    """Return inertial acceleration, with optional J2 axis in the state frame."""
     norm = np.linalg.norm(r)
     a = -MU*r/norm**3
     if use_j2:
-        x, y, z = r
         f = 1.5*J2*MU*R_E**2/norm**5
-        q = 5*z*z/norm**2
-        a += f*np.array([x*(q-1), y*(q-1), z*(q-3)])
+        if pole is None:
+            x, y, z = r
+            q = 5*z*z/norm**2
+            a += f*np.array([x*(q-1), y*(q-1), z*(q-3)])
+        else:
+            pole = np.asarray(pole, dtype=float)
+            if pole.shape != (3,):
+                raise ValueError("The J2 pole must have three components")
+            pole_norm = np.linalg.norm(pole)
+            if not np.isfinite(pole_norm) or pole_norm == 0:
+                raise ValueError("The J2 pole must be finite and nonzero")
+            axis = pole/pole_norm
+            z = np.dot(r, axis)
+            q = 5*z*z/norm**2
+            a += f*((q-1)*r - 2*z*axis)
     return a
 
 
-def inertial_rhs(t, state, use_j2=False):
-    return np.r_[state[3:], acceleration(state[:3], use_j2)]
+def inertial_rhs(t, state, use_j2=False, j2_pole=None):
+    pole = j2_pole(t) if use_j2 and j2_pole is not None else None
+    return np.r_[state[3:], acceleration(state[:3], use_j2, pole=pole)]
 
 
-def propagate_eci(t, state, use_j2=False):
-    sol = solve_ivp(inertial_rhs, (t[0], t[-1]), state, args=(use_j2,),
+def propagate_eci(t, state, use_j2=False, *, j2_pole=None):
+    """Propagate a Cartesian SI state. The optional pole callable takes seconds."""
+    if j2_pole is not None and not use_j2:
+        raise ValueError("Enable J2 to supply a pole history")
+    sol = solve_ivp(inertial_rhs, (t[0], t[-1]), state, args=(use_j2, j2_pole),
                     t_eval=t, method="DOP853", rtol=2e-12, atol=1e-8)
     if not sol.success:
         raise RuntimeError(sol.message)
@@ -108,9 +125,9 @@ def relative_positions(chief_history, deputy_history):
     return np.column_stack([np.einsum("ij,ij->i", dr, axis) for axis in (R,T,N)])
 
 
-def nonlinear_relative(t, altitude_m, inclination_deg, initial, use_j2=False):
+def nonlinear_relative(t, altitude_m, inclination_deg, initial, use_j2=False, *, j2_pole=None):
     chief = chief_initial(altitude_m, inclination_deg)
     deputy = deputy_initial(chief, initial)
-    c = propagate_eci(t, chief, use_j2)
-    d = propagate_eci(t, deputy, use_j2)
+    c = propagate_eci(t, chief, use_j2, j2_pole=j2_pole)
+    d = propagate_eci(t, deputy, use_j2, j2_pole=j2_pole)
     return relative_positions(c, d), c, d

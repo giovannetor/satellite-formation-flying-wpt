@@ -4,7 +4,7 @@ NASA GMAT R2026a completed four runs on 10 December 2026 using the spacecraft st
 
 ## Results
 
-All values below are maximum and RMS norms of the sampled RTN position difference, in millimeters, at the nominal 2 s maximum step. Each RTN vector uses the propagated chief from its own model. Componentwise maxima and RMS for R, T and N, absolute inertial position differences for all spacecraft, and the 1 s results are in [comparison.json](recorded/comparison.json).
+The original benchmark used an interpolation of the pole from each GMAT report in a separate Python integration. The values below are maximum and RMS norms of the sampled RTN position difference, in millimeters, at the nominal 2 s maximum step. Each RTN vector uses the propagated chief from its own model. Componentwise maxima and RMS for R, T and N, absolute inertial position differences for all spacecraft, and the 1 s results are in [the archived comparison](recorded/comparison.json).
 
 | Formation | Two-body max / RMS | J2, repository pole max / RMS | J2, matched EarthFixed pole max / RMS |
 |---|---:|---:|---:|
@@ -39,6 +39,27 @@ The 1 s repeat gave a maximum RTN difference across formations of 0.02566 mm for
 
 The console logged that Python, MATLAB and Fmincon plugins did not load. The force models and report subscriber are native to GMAT, and all four mission logs show completion. This benchmark covers deterministic propagation for the stated initialization and horizon. Flight data, CW model accuracy, optical performance, optimizer validity and operational margins are outside its scope.
 
+## Packaged pole option
+
+The production Python propagator now accepts the EarthFixed pole through `--j2-pole gmat`. The installed package loads [288 approximate one-minute knots](../../formation_wpt/data/gmat_r2026a_pole.csv) reduced from the 2 s GMAT J2 report. It interpolates and normalizes them at the integrator's force evaluations. The table contains only pole directions and elapsed times. Python propagation requires the package and its normal dependencies. For the CLI, no GMAT executable, reference ephemeris, EOP download or network connection is required.
+
+The table covers EarthMJ2000Eq from A1ModJulian 21545.0 through 17,216.978445044395 elapsed seconds. The final knot uses the nominal stop, about 0.15 μs after the reported stop. Endpoint rounding up to 2 μs is accepted, with the endpoint direction used for that rounding interval. For other dates or longer intervals, provide a pole callable appropriate for the inertial frame and integration times. The table gives the orientation for these three orbits from one epoch.
+
+The comparison now exercises `formation_wpt.dynamics.propagate_eci` with the packaged pole for both the chief and deputy. The 1 s GMAT run was held out when producing the table. The maximum difference between its reconstructed pole and the packaged interpolation was 2.37 × 10⁻⁶ arcsec over that run. The maximum absolute inertial discrepancy across the five spacecraft and both step caps was 1.25 mm. All matched-model tolerances passed. The full component statistics for this implementation are in [packaged_pole_comparison.json](packaged_pole_comparison.json).
+
+| Formation | Aligned J2 max / RMS at 2 s (mm) | Aligned J2 max / RMS at 1 s (mm) |
+|---|---:|---:|
+| Shared baseline | 0.01114 / 0.00434 | 0.00968 / 0.00374 |
+| Wireless Power Transfer | 0.00940 / 0.00375 | 0.00883 / 0.00279 |
+| Optical Communications | 0.00565 / 0.00164 | 0.00752 / 0.00381 |
+| Proximity Geometry | 0.00630 / 0.00189 | 0.01081 / 0.00480 |
+
+The following command regenerates the packaged pole table from the archived report.
+
+```powershell
+python validation/gmat/verify.py export-pole --output validation/gmat/recorded --pole-file formation_wpt/data/gmat_r2026a_pole.csv
+```
+
 ## Reproduce
 
 Download and unpack the [official NASA GMAT R2026a distribution](https://sourceforge.net/projects/gmat/files/GMAT/GMAT-R2026a/). The archived run used `gmat-win-R2026a.zip`, with local SHA-256 `f7b00bdeb51e75f5f0a93380a97109f0505e75396f69a43cd5583c21f5fed9fc`. The console and EOP file hashes are in [gmat_build.json](recorded/gmat_build.json). Run these commands from the repository root. Replace the example console path with the path from the unpacked distribution.
@@ -50,7 +71,7 @@ python validation/gmat/verify.py run --output gmat-run --console C:/GMAT/bin/Gma
 
 `run` creates the four GMAT scripts and gravity file, runs the console, checks the reports, and writes the comparison JSON and figure. `prepare --output gmat-run` writes just the GMAT inputs for manual runs. The generated GMAT scripts use absolute paths for the gravity file and reports. Regenerate them if the work directory moves.
 
-The `recorded` folder contains the four losslessly compressed GMAT reports and their console logs. Local directory paths are abbreviated in the archived logs. Copy the folder to a scratch location and compare the archived ephemerides without rerunning GMAT.
+The `recorded` folder contains the four losslessly compressed GMAT reports and their console logs. Local directory paths are abbreviated in the archived logs. Copy the folder to a scratch location and repeat the comparison with the packaged pole.
 
 ```powershell
 Copy-Item validation/gmat/recorded gmat-recorded -Recurse
